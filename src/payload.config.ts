@@ -1,0 +1,59 @@
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+import { coldbrewAdapter } from '@coldbrew/db-coldbrew'
+import { coldbrewEmailAdapter } from '@coldbrew/email-coldbrew'
+import { coldbrewJobsAccessConfig } from '@coldbrew/jobs-coldbrew'
+import { coldbrewStorage } from '@coldbrew/storage-coldbrew'
+
+import { AppAdminUsers } from './collections/AppAdminUsers'
+import { PAYLOAD_ADMIN_RESET_ROUTE, PAYLOAD_ADMIN_ROUTE } from './lib/payload-routes'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  auth: {
+    // Required: cookie-first auth for reverse proxy and iframe compatibility
+    jwtOrder: ['cookie', 'JWT', 'Bearer'],
+  },
+  admin: {
+    user: AppAdminUsers.slug,
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    routes: {
+      reset: PAYLOAD_ADMIN_RESET_ROUTE,
+    },
+  },
+  collections: [
+    AppAdminUsers,
+    /* Add your collections here */
+  ],
+  jobs: {
+    /* Add your tasks and workflows here */
+    ...coldbrewJobsAccessConfig,
+  },
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  db: coldbrewAdapter(),
+  email: coldbrewEmailAdapter(),
+  sharp,
+  routes: {
+    admin: PAYLOAD_ADMIN_ROUTE,
+  },
+  plugins: [
+    coldbrewStorage({
+      collections: {
+        /* Add your collections here
+           who wants to use storage service
+        */
+      },
+    }),
+  ],
+})
