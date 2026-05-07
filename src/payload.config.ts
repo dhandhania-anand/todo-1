@@ -9,6 +9,8 @@ import { coldbrewJobsAccessConfig } from '@coldbrew/jobs-coldbrew'
 import { coldbrewStorage } from '@coldbrew/storage-coldbrew'
 
 import { AppAdminUsers } from './collections/AppAdminUsers'
+import { Categories } from './collections/Categories'
+import { Todos } from './collections/Todos'
 import { PAYLOAD_ADMIN_RESET_ROUTE, PAYLOAD_ADMIN_ROUTE } from './lib/payload-routes'
 
 const filename = fileURLToPath(import.meta.url)
@@ -30,7 +32,8 @@ export default buildConfig({
   },
   collections: [
     AppAdminUsers,
-    /* Add your collections here */
+    Categories,
+    Todos,
   ],
   jobs: {
     /* Add your tasks and workflows here */
