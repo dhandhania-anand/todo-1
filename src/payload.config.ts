@@ -44,7 +44,7 @@ export default buildConfig({
         outputSchema: [
           { name: 'sent', type: 'number', required: true },
         ],
-        schedule: [{ cron: '0 8 * * *', queue: 'reminders' }],
+        schedule: [{ cron: '45 19 * * *', queue: 'reminders' }],
         retries: 2,
         handler: runDueTodosCheck,
       } as unknown as TaskConfig<'checkDueTodos'>,

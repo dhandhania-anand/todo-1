@@ -1,0 +1,14 @@
+{
+  "schedules": [
+    {
+      "slug": "checkDueTodos",
+      "type": "task",
+      "cron": "0 8 * * *",
+      "queue": "reminders"
+    }
+  ],
+  "tasks": [
+    "checkDueTodos"
+  ],
+  "workflows": []
+}
