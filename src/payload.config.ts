@@ -1,6 +1,7 @@
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
+import type { TaskConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { coldbrewAdapter } from '@coldbrew/db-coldbrew'
@@ -12,6 +13,7 @@ import { AppAdminUsers } from './collections/AppAdminUsers'
 import { Categories } from './collections/Categories'
 import { Todos } from './collections/Todos'
 import { PAYLOAD_ADMIN_RESET_ROUTE, PAYLOAD_ADMIN_ROUTE } from './lib/payload-routes'
+import { runDueTodosCheck } from './jobs/checkDueTodos'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -36,7 +38,17 @@ export default buildConfig({
     Todos,
   ],
   jobs: {
-    /* Add your tasks and workflows here */
+    tasks: [
+      {
+        slug: 'checkDueTodos',
+        outputSchema: [
+          { name: 'sent', type: 'number', required: true },
+        ],
+        schedule: [{ cron: '0 8 * * *', queue: 'reminders' }],
+        retries: 2,
+        handler: runDueTodosCheck,
+      } as unknown as TaskConfig<'checkDueTodos'>,
+    ],
     ...coldbrewJobsAccessConfig,
   },
   editor: lexicalEditor(),
